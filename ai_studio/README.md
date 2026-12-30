@@ -5,7 +5,7 @@ This folder is an additive companion layer. It does not modify Blender's core so
 ## What is included
 
 - `web/`: browser-based 3D scene workspace using Three.js.
-- `web/functions/api/scene.js`: Cloudflare Pages Function. It uses the Cloudflare Workers AI binding when available and falls back to a deterministic procedural scene plan.
+- `worker/worker.js`: Cloudflare Worker API. It uses a Workers AI binding and falls back to a deterministic procedural scene plan.
 - `blender_addon/`: optional Blender add-on panel that requests a scene plan and creates editable Blender mesh primitives.
 
 ## Browser workspace
@@ -21,13 +21,7 @@ The browser app supports:
 
 ## Deploy on Cloudflare Pages
 
-Create a Pages project connected to this GitHub repository:
-- Production branch: `ai-studio-integration`
-- Root directory: `/ai_studio/web`
-- Build command: leave empty (static HTML, no build step)
-- Build output directory: `/`
-
-Enable a Workers AI binding named `AI` in both Preview and Production environments. The function uses `@cf/meta/llama-3.1-8b-instruct`. Without the binding, the workspace still works in procedural fallback mode.
+The browser workspace is deployed at https://blender-ai-studio.pages.dev. Its API is https://blender-ai-studio-api.tpblendercloudstudio.workers.dev. The Worker has a Workers AI binding named `AI` and uses `@cf/meta/llama-3.1-8b-instruct`; it falls back to procedural scene generation if AI inference is unavailable.
 
 ## Install the Blender add-on
 
@@ -38,7 +32,7 @@ Enable a Workers AI binding named `AI` in both Preview and Production environmen
 5. Set the AI Studio API URL if your Pages project uses a different hostname.
 6. Enter a prompt and click **Generate Scene**.
 
-Generated objects are editable Blender mesh primitives with materials. The add-on makes an HTTPS request to the Pages Function. It does not upload the current .blend file or send scene contents.
+Generated objects are editable Blender mesh primitives with materials. The add-on makes an HTTPS request to the AI Studio Worker. It does not upload the current .blend file or send scene contents.
 
 ## Security and limitations
 
