@@ -1,0 +1,11 @@
+schema_version = "1.0.0"
+id = "ai_studio_bridge"
+version = "0.1.0"
+name = "AI Studio Bridge"
+tagline = "Generate editable 3D scenes from natural-language prompts"
+maintainer = "AI Studio"
+type = "add-on"
+tags = ["3D View", "Modeling"]
+blender_version_min = "4.2.0"
+license = ["SPDX:GPL-3.0-or-later"]
+website = "https://github.com/thffhh/blender/tree/ai-studio-integration/ai_studio"
