@@ -1,0 +1,70 @@
+name: AI Studio integration checks
+
+on:
+  push:
+    branches:
+      - ai-studio-integration
+    paths:
+      - "ai_studio/**"
+      - ".github/workflows/ai-studio-check.yml"
+  pull_request:
+    paths:
+      - "ai_studio/**"
+      - ".github/workflows/ai-studio-check.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Validate AI Studio integration
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Check Worker JavaScript syntax
+        run: node --check ai_studio/worker/worker.js
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Check Blender add-on Python syntax
+        run: python -m py_compile ai_studio/blender_addon/__init__.py
+
+      - name: Check browser workspace HTML structure
+        run: |
+          python - <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+
+          class WorkspaceParser(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.has_canvas = False
+                  self.has_prompt = False
+                  self.has_generate = False
+
+              def handle_starttag(self, tag, attrs):
+                  attrs = dict(attrs)
+                  if tag == "canvas" and attrs.get("id") == "viewport":
+                      self.has_canvas = True
+                  if tag == "textarea" and attrs.get("id") == "prompt":
+                      self.has_prompt = True
+                  if tag == "button" and attrs.get("id") == "generate":
+                      self.has_generate = True
+
+          parser = WorkspaceParser()
+          parser.feed(Path("ai_studio/web/index.html").read_text(encoding="utf-8"))
+          assert parser.has_canvas, "3D viewport canvas is missing"
+          assert parser.has_prompt, "Scene prompt input is missing"
+          assert parser.has_generate, "Generate action is missing"
+          print("Browser workspace structure looks good.")
+          PY

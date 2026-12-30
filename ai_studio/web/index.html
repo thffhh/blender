@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090b12">
+  <meta name="description" content="AI-assisted 3D scene workspace for Blender.">
+  <title>Blender AI Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root{color-scheme:dark;--bg:#090b12;--panel:#111521;--panel2:#171d2b;--line:#252d40;--muted:#8993aa;--text:#eef1fa;--violet:#9b8cff;--cyan:#62d9ed;--green:#70d9b1}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 70% -20%,#22204a 0,transparent 38%),var(--bg);color:var(--text);font-family:Manrope,system-ui,sans-serif;min-height:100vh}
+    button,input,textarea{font:inherit}button{cursor:pointer}.shell{min-height:100vh;display:grid;grid-template-rows:68px 1fr}
+    header{display:flex;align-items:center;justify-content:space-between;padding:0 22px;border-bottom:1px solid var(--line);background:#0b0e17e8;backdrop-filter:blur(16px);position:relative;z-index:4}
+    .brand{display:flex;align-items:center;gap:12px;font-weight:800;letter-spacing:.02em}.logo{width:34px;height:34px;border-radius:11px;background:linear-gradient(135deg,#a99aff,#54d6e9);display:grid;place-items:center;color:#101322;font-weight:900;font-size:18px;box-shadow:0 0 28px #8d7cff55}.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:.17em;font-weight:600;margin-top:2px}
+    .header-right{display:flex;align-items:center;gap:12px}.status{display:flex;align-items:center;gap:7px;color:var(--muted);font:11px 'DM Mono',monospace}.dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 12px #70d9b1}.version{border:1px solid var(--line);border-radius:7px;padding:7px 10px;color:#aeb8cc;font:10px 'DM Mono',monospace}
+    main{display:grid;grid-template-columns:270px minmax(0,1fr) 260px;min-height:0;height:calc(100vh - 68px)}
+    aside{background:#0e121c;border-right:1px solid var(--line);padding:18px 15px;overflow:auto}aside.right{border-right:0;border-left:1px solid var(--line)}
+    .eyebrow{font:10px 'DM Mono',monospace;letter-spacing:.17em;color:#78839b;text-transform:uppercase;margin:4px 0 14px}.section{margin-bottom:26px}.field-label{font-size:11px;color:#a9b2c5;font-weight:700;display:block;margin-bottom:8px}
+    textarea,input{width:100%;background:#090d16;border:1px solid #29334a;color:var(--text);border-radius:10px;padding:11px 12px;outline:none;resize:vertical}textarea{min-height:118px;font-size:12px;line-height:1.6}textarea:focus,input:focus{border-color:#897aff;box-shadow:0 0 0 3px #897aff20}
+    .hint{color:#737e96;font-size:10px;line-height:1.6;margin-top:8px}.primary{width:100%;border:0;border-radius:10px;padding:12px 14px;margin-top:12px;background:linear-gradient(100deg,#9b8cff,#61d6e9);color:#101321;font-weight:800;font-size:12px;box-shadow:0 8px 26px #7d72f333}.primary:disabled{opacity:.55;cursor:wait}
+    .quick{display:flex;flex-wrap:wrap;gap:7px}.chip{border:1px solid #2a3348;background:#141a28;color:#bac4d8;border-radius:7px;padding:7px 9px;font-size:10px}.chip:hover{border-color:#897aff;color:white}
+    .workspace{min-width:0;display:grid;grid-template-rows:48px minmax(0,1fr) 64px;background:radial-gradient(ellipse at center,#171c2a,#0b0e16 75%)}.toolbar{display:flex;align-items:center;justify-content:space-between;padding:0 16px;border-bottom:1px solid #20283a}.tool-group{display:flex;gap:6px;align-items:center}.tool{background:#151b29;border:1px solid #2a3347;color:#aeb8ca;border-radius:7px;padding:7px 10px;font-size:10px}.tool.active{background:#292447;color:#d6d0ff;border-color:#6557ac}.tool:hover{border-color:#8576df}.canvas-wrap{position:relative;min-height:0;overflow:hidden}#viewport{width:100%;height:100%;display:block}.canvas-hud{position:absolute;top:15px;left:16px;display:flex;gap:7px;pointer-events:none}.hud-pill{font:9px 'DM Mono',monospace;color:#aab4c9;background:#101522c9;border:1px solid #30384a;padding:6px 8px;border-radius:6px;backdrop-filter:blur(8px)}.canvas-help{position:absolute;bottom:15px;left:16px;color:#758098;font:9px 'DM Mono',monospace;pointer-events:none}.empty-state{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}.empty-card{max-width:320px;text-align:center;color:#7e89a2;font-size:11px;line-height:1.7}.empty-icon{width:56px;height:56px;margin:0 auto 14px;border-radius:17px;background:linear-gradient(135deg,#8c7cff33,#54d6e933);border:1px solid #8c7cff55;display:grid;place-items:center;font-size:24px}
+    .bottom{display:flex;align-items:center;justify-content:space-between;padding:0 17px;border-top:1px solid #20283a;color:#8490a7;font:10px 'DM Mono',monospace}.bottom strong{color:#dce2f1;font-weight:500}.action-row{display:flex;gap:7px}.action-row .tool{padding:8px 11px}
+    .object-list{display:flex;flex-direction:column;gap:6px}.object{display:flex;align-items:center;gap:9px;padding:9px;border:1px solid transparent;border-radius:8px;background:#131927;color:#b9c3d6;font-size:10px}.object:hover{border-color:#39435d}.swatch{width:9px;height:9px;border-radius:3px;flex:none}.object span:nth-child(2){overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+    .info-card{border:1px solid var(--line);border-radius:10px;padding:12px;background:#121827;margin-bottom:10px}.info-card strong{display:block;font-size:11px;margin-bottom:6px}.info-card p{margin:0;color:#8b96ad;font-size:10px;line-height:1.6}.export{width:100%;margin-top:9px}.mini{font:9px 'DM Mono',monospace;color:#6f7a91;margin-top:9px;line-height:1.6}
+    .toast{position:fixed;bottom:20px;left:50%;transform:translate(-50%,20px);background:#1c2637;border:1px solid #46516a;border-radius:9px;padding:10px 15px;color:#e9effb;font-size:11px;opacity:0;transition:.25s;pointer-events:none;z-index:10}.toast.show{opacity:1;transform:translate(-50%,0)}
+    @media(max-width:1000px){main{grid-template-columns:230px minmax(0,1fr)}aside.right{display:none}}
+    @media(max-width:680px){.shell{grid-template-rows:58px 1fr}header{padding:0 13px}.version{display:none}main{height:calc(100vh - 58px);grid-template-columns:1fr;grid-template-rows:auto minmax(360px,1fr)}aside.left{border-right:0;border-bottom:1px solid var(--line);padding:13px 14px;max-height:245px}.section{margin-bottom:12px}.eyebrow{margin-bottom:8px}textarea{min-height:66px}.quick{display:none}.workspace{grid-row:2;grid-template-rows:42px minmax(0,1fr) 54px}.bottom{padding:0 10px}.status{font-size:9px}}
+  </style>
+  <script type="importmap">
+    {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
+  </script>
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <div class="brand"><div class="logo">B</div><div>BLENDER AI STUDIO<small>INTELLIGENT 3D WORKSPACE</small></div></div>
+      <div class="header-right"><div class="status"><span class="dot"></span><span id="connection">SCENE ENGINE READY</span></div><span class="version">COMPANION 0.1.0</span></div>
+    </header>
+    <main>
+      <aside class="left">
+        <div class="section">
+          <div class="eyebrow">01 / Scene generation</div>
+          <label class="field-label" for="prompt">Describe your 3D scene</label>
+          <textarea id="prompt" placeholder="A cinematic anime character standing in a futuristic city street, neon reflections, detailed environment...">A futuristic anime-inspired robot character with a glowing cyan visor, dark armor and elegant proportions</textarea>
+          <button class="primary" id="generate">✦ &nbsp; Generate 3D scene</button>
+          <div class="hint">AI creates a safe, editable scene plan. Geometry is assembled in your browser or in Blender.</div>
+        </div>
+        <div class="section">
+          <div class="eyebrow">02 / Try a direction</div>
+          <div class="quick">
+            <button class="chip" data-prompt="A sleek futuristic anime robot with cyan glowing eyes">Anime robot</button>
+            <button class="chip" data-prompt="A cozy modern Japanese bedroom with a desk and warm lighting">Japanese room</button>
+            <button class="chip" data-prompt="A stylized low-poly fantasy castle on a rocky island">Fantasy castle</button>
+            <button class="chip" data-prompt="A premium sci-fi sports car with aerodynamic body">Sci-fi car</button>
+          </div>
+        </div>
+      </aside>
+      <section class="workspace">
+        <div class="toolbar">
+          <div class="tool-group"><button class="tool active" id="orbit">Orbit</button><button class="tool" id="reset">Frame all</button></div>
+          <div class="tool-group"><button class="tool" id="wire">Wireframe</button><button class="tool" id="grid">Grid</button></div>
+        </div>
+        <div class="canvas-wrap">
+          <canvas id="viewport"></canvas>
+          <div class="canvas-hud"><span class="hud-pill" id="mode">REALTIME VIEWPORT</span><span class="hud-pill" id="object-count">0 OBJECTS</span></div>
+          <div class="empty-state" id="empty"><div class="empty-card"><div class="empty-icon">✧</div><strong>Your 3D canvas is ready</strong><br>Describe an idea and generate your first scene. Drag to orbit · Scroll to zoom.</div></div>
+          <div class="canvas-help">PERSPECTIVE · REALTIME PREVIEW · THREE.JS</div>
+        </div>
+        <div class="bottom"><span>SCENE <strong id="scene-name">Untitled</strong></span><div class="action-row"><button class="tool" id="clear">Clear</button><button class="tool" id="export">Export GLB ↗</button></div></div>
+      </section>
+      <aside class="right">
+        <div class="section"><div class="eyebrow">03 / Outliner</div><div class="object-list" id="objects"><div class="mini">No generated objects yet.</div></div></div>
+        <div class="section"><div class="eyebrow">04 / Export & bridge</div>
+          <div class="info-card"><strong>Blender-ready output</strong><p>Export the current preview as a GLB file, then import it into Blender. Meshes remain editable objects.</p><button class="tool export" id="export-side">Download .GLB</button></div>
+          <div class="info-card"><strong>AI Studio Bridge</strong><p>Install the optional add-on from this repository to generate the same scene directly inside Blender.</p><div class="mini">Repository: thffhh/blender<br>Folder: ai_studio/blender_addon</div></div>
+        </div>
+      </aside>
+    </main>
+  </div>
+  <div class="toast" id="toast"></div>
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
+
+    const canvas = document.querySelector('#viewport');
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(canvas.clientWidth || 800, canvas.clientHeight || 600, false);
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.15;
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color('#0b0f19');
+    const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 500);
+    camera.up.set(0, 0, 1);
+    camera.position.set(7, -10, 7);
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.target.set(0, 0, 1);
+    controls.up.set(0, 0, 1);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+    scene.add(new THREE.HemisphereLight(0xbac8ff, 0x1b2030, 2.0));
+    const key = new THREE.DirectionalLight(0xffffff, 3.0); key.position.set(5, -6, 10); scene.add(key);
+    const rim = new THREE.PointLight(0x7d73ff, 32, 30); rim.position.set(-4, 3, 5); scene.add(rim);
+    const floor = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), new THREE.MeshStandardMaterial({ color: '#101522', roughness: 0.92 }));
+    floor.position.z = -0.04; floor.visible = false; scene.add(floor);
+    const grid = new THREE.GridHelper(40, 40, '#56617d', '#252d40'); grid.rotation.x = Math.PI / 2; grid.position.z = -0.025; scene.add(grid);
+    const generated = new THREE.Group(); generated.name = 'AI Studio Generated Scene'; scene.add(generated);
+    const state = { wire: false, grid: true, title: 'Untitled', objects: [] };
+    const materials = [];
+    const geometryFor = (type) => {
+      if (type === 'sphere') return new THREE.SphereGeometry(0.5, 32, 20);
+      if (type === 'cylinder') { const geometry = new THREE.CylinderGeometry(0.5, 0.5, 1, 32); geometry.rotateX(Math.PI / 2); return geometry; }
+      if (type === 'cone') { const geometry = new THREE.ConeGeometry(0.5, 1, 32); geometry.rotateX(Math.PI / 2); return geometry; }
+      if (type === 'torus') return new THREE.TorusGeometry(0.42, 0.13, 14, 48);
+      return new THREE.BoxGeometry(1, 1, 1);
+    };
+    function makeObject(item) {
+      const material = new THREE.MeshStandardMaterial({ color: item.color || '#8B7CFF', roughness: 0.38, metalness: 0.16, wireframe: state.wire });
+      materials.push(material);
+      const mesh = new THREE.Mesh(geometryFor(item.type), material);
+      mesh.name = item.name || 'AI Object';
+      mesh.position.set(...(item.position || [0, 0, 0.5]));
+      mesh.rotation.set(...(item.rotation || [0, 0, 0]));
+      mesh.scale.set(...(item.scale || [1, 1, 1]));
+      mesh.castShadow = true; mesh.receiveShadow = true;
+      generated.add(mesh);
+      return mesh;
+    }
+    function updateOutliner() {
+      const list = document.querySelector('#objects');
+      list.innerHTML = '';
+      state.objects.forEach((item) => {
+        const row = document.createElement('div'); row.className = 'object';
+        const swatch = document.createElement('i'); swatch.className = 'swatch'; swatch.style.background = item.color || '#8B7CFF';
+        const label = document.createElement('span'); label.textContent = item.name || item.type;
+        const type = document.createElement('small'); type.textContent = (item.type || 'cube').toUpperCase(); type.style.color = '#6f7b93';
+        row.append(swatch, label, type); list.append(row);
+      });
+      if (!state.objects.length) list.innerHTML = '<div class="mini">No generated objects yet.</div>';
+      document.querySelector('#object-count').textContent = state.objects.length + ' OBJECTS';
+      document.querySelector('#empty').style.display = state.objects.length ? 'none' : 'grid';
+      document.querySelector('#scene-name').textContent = state.title;
+    }
+    function frameScene() {
+      if (!generated.children.length) return;
+      const box = new THREE.Box3().setFromObject(generated);
+      const center = box.getCenter(new THREE.Vector3());
+      const size = box.getSize(new THREE.Vector3());
+      const max = Math.max(size.x, size.y, size.z, 2);
+      controls.target.copy(center);
+      camera.position.copy(center).add(new THREE.Vector3(max * 1.45, -max * 2.0, max * 1.35));
+      camera.near = Math.max(0.01, max / 1000); camera.far = max * 100; camera.updateProjectionMatrix();
+      controls.update();
+    }
+    function clearScene() {
+      generated.clear(); state.objects = []; updateOutliner();
+    }
+    async function generate(prompt) {
+      const button = document.querySelector('#generate');
+      button.disabled = true; button.textContent = '◌  Building scene...';
+      document.querySelector('#connection').textContent = 'GENERATING';
+      try {
+        const response = await fetch('https://blender-ai-studio-api.tpblendercloudstudio.workers.dev/scene', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ prompt }) });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || 'Scene generation failed');
+        clearScene(); state.title = data.title || prompt.slice(0, 40); state.objects = data.objects || [];
+        state.objects.forEach(makeObject); updateOutliner(); frameScene();
+        document.querySelector('#mode').textContent = data.mode === 'cloudflare-ai' ? 'AI SCENE PLAN' : 'PROCEDURAL MODE';
+        document.querySelector('#connection').textContent = data.mode === 'cloudflare-ai' ? 'AI ENGINE ONLINE' : 'SCENE ENGINE READY';
+        toast('Created ' + state.objects.length + ' editable objects.');
+      } catch (error) {
+        toast(error.message || 'Could not generate scene.');
+        document.querySelector('#connection').textContent = 'ENGINE ERROR';
+      } finally {
+        button.disabled = false; button.textContent = '✦  Generate 3D scene';
+      }
+    }
+    function toast(message) {
+      const el = document.querySelector('#toast'); el.textContent = message; el.classList.add('show');
+      window.clearTimeout(toast.timer); toast.timer = window.setTimeout(() => el.classList.remove('show'), 2800);
+    }
+    function exportGlb() {
+      if (!generated.children.length) return toast('Generate a scene before exporting.');
+      const exporter = new GLTFExporter();
+      exporter.parse(generated, (result) => {
+        const blob = new Blob([result], { type: 'model/gltf-binary' });
+        const url = URL.createObjectURL(blob); const a = document.createElement('a');
+        a.href = url; a.download = (state.title || 'ai-studio-scene').toLowerCase().replace(/[^a-z0-9]+/g, '-') + '.glb';
+        a.click(); URL.revokeObjectURL(url); toast('GLB export started.');
+      }, (error) => toast('Export failed: ' + error.message), { binary: true, onlyVisible: true });
+    }
+    document.querySelector('#generate').addEventListener('click', () => {
+      const prompt = document.querySelector('#prompt').value.trim();
+      if (!prompt) return toast('Describe a scene first.');
+      generate(prompt);
+    });
+    document.querySelectorAll('[data-prompt]').forEach((button) => button.addEventListener('click', () => {
+      document.querySelector('#prompt').value = button.dataset.prompt; generate(button.dataset.prompt);
+    }));
+    document.querySelector('#reset').addEventListener('click', frameScene);
+    document.querySelector('#clear').addEventListener('click', clearScene);
+    document.querySelector('#export').addEventListener('click', exportGlb);
+    document.querySelector('#export-side').addEventListener('click', exportGlb);
+    document.querySelector('#wire').addEventListener('click', (event) => {
+      state.wire = !state.wire; materials.forEach((material) => material.wireframe = state.wire);
+      event.currentTarget.classList.toggle('active', state.wire);
+    });
+    document.querySelector('#grid').addEventListener('click', (event) => {
+      state.grid = !state.grid; grid.visible = state.grid; event.currentTarget.classList.toggle('active', state.grid);
+    });
+    function resize() {
+      const width = canvas.clientWidth, height = canvas.clientHeight;
+      if (!width || !height) return;
+      renderer.setSize(width, height, false); camera.aspect = width / height; camera.updateProjectionMatrix();
+    }
+    new ResizeObserver(resize).observe(canvas.parentElement);
+    function animate() { requestAnimationFrame(animate); controls.update(); renderer.render(scene, camera); }
+    resize(); animate();
+    generate(document.querySelector('#prompt').value);
+  </script>
+</body>
+</html>
