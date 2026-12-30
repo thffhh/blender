@@ -95,19 +95,26 @@ export default {
       if (!prompt) return new Response(JSON.stringify({ error: 'Please enter a scene prompt.' }), { status: 400, headers });
       let result = fallbackScene(prompt);
       if (env.AI?.run) {
-        const system = 'You are a professional 3D scene planner. Return ONLY valid JSON with keys title and objects. objects must be an array of 6 to 24 objects. Each object has name, type (cube, sphere, cylinder, cone, torus), position [x,y,z], rotation [x,y,z] in radians, scale [x,y,z], and color as #RRGGBB. Use coherent proportions, a clear composition, and place objects above the ground. Do not include markdown.';
-        const generated = await env.AI.run(MODEL, {
-          messages: [
-            { role: 'system', content: system },
-            { role: 'user', content: `Create an editable 3D scene plan for: ${prompt}` },
-          ],
-          max_tokens: 1800,
-        });
-        const raw = String(generated.response || generated.output || '');
-        const jsonText = raw.match(/\{[\s\S]*\}/)?.[0];
-        if (jsonText) {
-          try { result = sanitize(JSON.parse(jsonText), prompt); }
-          catch (error) { console.warn('AI response parse failed; using procedural fallback.'); }
+        try {
+          const system = 'You are a professional 3D scene planner. Return ONLY valid JSON with keys title and objects. objects must be an array of 6 to 24 objects. Each object has name, type (cube, sphere, cylinder, cone, torus), position [x,y,z], rotation [x,y,z] in radians, scale [x,y,z], and color as #RRGGBB. Use coherent proportions, a clear composition, and place objects above the ground. Do not include markdown.';
+          const generated = await env.AI.run(MODEL, {
+            messages: [
+              { role: 'system', content: system },
+              { role: 'user', content: `Create an editable 3D scene plan for: ${prompt}` },
+            ],
+            max_tokens: 1800,
+          });
+          const raw = String(generated.response || generated.output || '');
+          const jsonText = raw.match(/\\{[\\s\\S]*\\}/)?.[0];
+          if (jsonText) {
+            try {
+              result = sanitize(JSON.parse(jsonText), prompt);
+            } catch (parseError) {
+              console.warn('AI response parse failed; using procedural fallback.', parseError);
+            }
+          }
+        } catch (aiError) {
+          console.warn('Workers AI inference unavailable; using procedural fallback.', aiError);
         }
       }
       return new Response(JSON.stringify(result), {
