@@ -115,8 +115,8 @@
     const materials = [];
     const geometryFor = (type) => {
       if (type === 'sphere') return new THREE.SphereGeometry(0.5, 32, 20);
-      if (type === 'cylinder') return new THREE.CylinderGeometry(0.5, 0.5, 1, 32);
-      if (type === 'cone') return new THREE.ConeGeometry(0.5, 1, 32);
+      if (type === 'cylinder') { const geometry = new THREE.CylinderGeometry(0.5, 0.5, 1, 32); geometry.rotateX(Math.PI / 2); return geometry; }
+      if (type === 'cone') { const geometry = new THREE.ConeGeometry(0.5, 1, 32); geometry.rotateX(Math.PI / 2); return geometry; }
       if (type === 'torus') return new THREE.TorusGeometry(0.42, 0.13, 14, 48);
       return new THREE.BoxGeometry(1, 1, 1);
     };
