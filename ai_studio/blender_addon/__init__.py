@@ -26,7 +26,7 @@ class AIStudioSettings(PropertyGroup):
     endpoint: StringProperty(
         name="AI Studio API",
         description="The AI Studio scene endpoint",
-        default="https://blender-ai-studio.pages.dev/api/scene",
+        default="https://blender-ai-studio-api.tpblendercloudstudio.workers.dev/scene",
     )
     spacing: FloatProperty(
         name="Spacing",
