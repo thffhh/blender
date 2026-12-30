@@ -166,7 +166,7 @@
       button.disabled = true; button.textContent = '◌  Building scene...';
       document.querySelector('#connection').textContent = 'GENERATING';
       try {
-        const response = await fetch('./api/scene', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ prompt }) });
+        const response = await fetch('https://blender-ai-studio-api.tpblendercloudstudio.workers.dev/scene', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ prompt }) });
         const data = await response.json();
         if (!response.ok) throw new Error(data.error || 'Scene generation failed');
         clearScene(); state.title = data.title || prompt.slice(0, 40); state.objects = data.objects || [];
